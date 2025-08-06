@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Belbin 團隊角色分組系統</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .nav-header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 15px 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .back-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+
+        .mode-switch {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            background: #e9ecef;
+            color: #495057;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #5a67d8;
+            color: white;
+        }
+
+        .main-card {
+            background: rgba(166, 184, 216, 0.3);
+            border-radius: 20px;
+            padding: 40px;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .card-title {
+            background: #5a67d8;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .card-subtitle {
+            color: #333;
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: bold;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.8);
+            border-radius: 15px;
+            font-size: 16px;
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: #5a67d8;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(90, 103, 216, 0.1);
+        }
+
+        .belbin-select {
+            position: relative;
+        }
+
+        .belbin-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 15px;
+            max-height: 250px;
+            overflow-y: auto;
+            z-index: 10;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-top: 5px;
+        }
+
+        .belbin-option {
+            padding: 15px;
+            cursor: pointer;
+            border-bottom: 1px solid #f7fafc;
+            font-size: 14px;
+            transition: background 0.2s ease;
+        }
+
+        .belbin-option:hover {
+            background: #f0f4f8;
+        }
+
+        .belbin-option:last-child {
+            border-bottom: none;
+        }
+
+        .belbin-option strong {
+            color: #333;
+            display: block;
+            margin-bottom: 3px;
+        }
+
+        .belbin-option small {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #5a67d8, #667eea);
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(90, 103, 216, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: #28a745;
+            color: white;
+            border: none;
+            padding: 18px 30px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .btn-secondary:hover {
+            background: #218838;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-secondary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .status-message {
+            text-align: center;
+            padding: 15px;
+            border-radius: 15px;
+            margin: 20px 0;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .status-success {
+            background: rgba(212, 237, 218, 0.9);
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .status-warning {
+            background: rgba(255, 243, 205, 0.9);
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .status-info {
+            background: rgba(209, 236, 241, 0.9);
+            color: #0c5460;
+            border: 1px solid #b8daff;
+        }
+
+        .status-error {
+            background: rgba(248, 215, 218, 0.9);
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .progress-info {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .progress-bar {
+            background: #e9ecef;
+            border-radius: 10px;
+            height: 20px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(45deg, #5a67d8, #667eea);
+            height: 100%;
+            transition: width 0.3s ease;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 30px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .team-result {
+            background: linear-gradient(45deg, #5a67d8, #667eea);
+            color: white;
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 24px;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .team-members {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .member-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .member-item:last-child {
+            border-bottom: none;
+        }
+
+        .member-role {
+            background: #e9ecef;
+            padding: 4px 8px;
+            border-radius: 8px;
+            font-size: 12px;
+            color: #495057;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .main-card {
+                padding: 25px;
+            }
+            
+            .nav-header {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+            
+            .mode-switch {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="nav-header">
+            <a href="../index.html" class="back-btn">
+                ← 返回主頁
+            </a>
+            <div class="mode-switch">
+                <button class="mode-btn active" onclick="switchMode('register')" id="registerModeBtn">填寫資料</button>
+                <button class="mode-btn" onclick="switchMode('query')" id="queryModeBtn">查詢分組</button>
+            </div>
+        </div>
+
+        <div class="main-card">
+            <!-- 註冊模式 -->
+            <div id="registerMode">
+                <div class="card-header">
+                    <div class="card-title">Belbin 角色填寫</div>
+                    <div class="card-subtitle">請填寫您的個人資料和角色偏好</div>
+                </div>
+
+                <div id="statusMessage" class="status-message status-info" style="display: none;">
+                    歡迎使用 Belbin 角色分組系統
+                </div>
+
+                <form id="belbinForm">
+                    <div class="form-group">
+                        <label for="studentName">姓名：</label>
+                        <input type="text" id="studentName" class="form-control" placeholder="林OO" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="studentNumber">學號：</label>
+                        <input type="text" id="studentNumber" class="form-control" placeholder="M11135111" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>貝爾賓團隊角色：</label>
+                        <div class="belbin-select">
+                            <input type="text" id="belbinRole" class="form-control" placeholder="點擊選擇您的 Belbin 角色" readonly onclick="toggleBelbinDropdown()" required>
+                            <div id="belbinDropdown" class="belbin-dropdown">
+                                <div class="belbin-option" data-role="CO" onclick="selectBelbinRole('團隊角色CO-協調者(Co-ordinator)', 'CO')">
+                                    <strong>團隊角色CO-協調者(Co-ordinator)</strong>
+                                    <small>善於協調團隊，具有領導能力</small>
+                                </div>
+                                <div class="belbin-option" data-role="CF" onclick="selectBelbinRole('團隊角色CF-完成者(Completer Finisher)', 'CF')">
+                                    <strong>團隊角色CF-完成者(Completer Finisher)</strong>
+                                    <small>注重細節，確保工作完成</small>
+                                </div>
+                                <div class="belbin-option" data-role="IMP" onclick="selectBelbinRole('團隊角色IMP-執行者(Implementer)', 'IMP')">
+                                    <strong>團隊角色IMP-執行者(Implementer)</strong>
+                                    <small>實際執行計劃，腳踏實地</small>
+                                </div>
+                                <div class="belbin-option" data-role="ME" onclick="selectBelbinRole('團隊角色ME-監察者(Monitor Evaluator)', 'ME')">
+                                    <strong>團隊角色ME-監察者(Monitor Evaluator)</strong>
+                                    <small>客觀分析，評估選項</small>
+                                </div>
+                                <div class="belbin-option" data-role="PL" onclick="selectBelbinRole('團隊角色PL-創新育苗者(Plant)', 'PL')">
+                                    <strong>團隊角色PL-創新育苗者(Plant)</strong>
+                                    <small>富有創意，提出新想法</small>
+                                </div>
+                                <div class="belbin-option" data-role="RI" onclick="selectBelbinRole('團隊角色RI-外交家(Resource Investigator)', 'RI')">
+                                    <strong>團隊角色RI-外交家(Resource Investigator)</strong>
+                                    <small>善於溝通，探索外部資源</small>
+                                </div>
+                                <div class="belbin-option" data-role="SH" onclick="selectBelbinRole('團隊角色SH-推進驅策者(Shaper)', 'SH')">
+                                    <strong>團隊角色SH-推進驅策者(Shaper)</strong>
+                                    <small>推動進度，克服障礙</small>
+                                </div>
+                                <div class="belbin-option" data-role="SP" onclick="selectBelbinRole('團隊角色SP-專家(Specialist)', 'SP')">
+                                    <strong>團隊角色SP-專家(Specialist)</strong>
+                                    <small>專業知識，技術專精</small>
+                                </div>
+                                <div class="belbin-option" data-role="TW" onclick="selectBelbinRole('團隊角色TW-凝聚者(Teamworker)', 'TW')">
+                                    <strong>團隊角色TW-凝聚者(Teamworker)</strong>
+                                    <small>促進合作，維持團隊和諧</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary">send out</button>
+                </form>
+
+                <div class="progress-info">
+                    <div style="font-weight: bold; margin-bottom: 10px;">📊 填寫進度</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                    </div>
+                    <div id="progressText">已填寫：0 / 30 人</div>
+                </div>
+            </div>
+
+            <!-- 查詢模式 -->
+            <div id="queryMode" class="hidden">
+                <div class="card-header">
+                    <div class="card-title">查詢我的分組</div>
+                    <div class="card-subtitle">輸入學號查詢您的團隊分組結果</div>
+                </div>
+
+                <div id="queryStatus" class="status-message status-info" style="display: none;">
+                    請輸入您的學號查詢分組結果
+                </div>
+
+                <form id="queryForm">
+                    <div class="form-group">
+                        <label for="queryStudentNumber">student number</label>
+                        <input type="text" id="queryStudentNumber" class="form-control" placeholder="請輸入您的學號" required>
+                    </div>
+
+                    <button type="submit" class="btn-secondary" id="queryBtn">查詢我的組別</button>
+                </form>
+
+                <div id="queryResult" class="hidden">
+                    <div class="result-card">
+                        <h3>🎉 您的分組結果</h3>
+                        <div class="team-result" id="studentTeam">Team 1</div>
+                        <div style="margin: 15px 0;">
+                            <strong>姓名：</strong><span id="studentNameResult"></span><br>
+                            <strong>學號：</strong><span id="studentNumberResult"></span><br>
+                            <strong>角色：</strong><span id="studentRoleResult"></span>
+                        </div>
+                        
+                        <div class="team-members" id="teamMembersInfo">
+                            <h4>👥 團隊成員</h4>
+                            <div id="membersList"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 系統設定（從 localStorage 讀取）
+        let settings = {
+            totalStudents: 30,          // 預期總人數
+            teamSizeLimit: 6,           // 每組人數上限
+            assignmentCompleted: false  // 是否已完成分組
+        };
+
+        // 資料存儲
+        let registeredStudents = JSON.parse(localStorage.getItem('belbinStudents')) || [];
+        let teamAssignments = JSON.parse(localStorage.getItem('teamAssignments')) || {};
+        let currentStudent = {
+            name: '',
+            studentNumber: '',
+            belbinRole: '',
+            belbinRoleCode: ''
+        };
+
+        // 頁面載入時初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadSettings();
+            updateProgress();
+            updateSystemStatus();
+            showStatus('歡迎使用 Belbin 角色分組系統', 'info');
+        });
+
+        // 載入設定
+        function loadSettings() {
+            const savedSettings = JSON.parse(localStorage.getItem('belbinSettings'));
+            if (savedSettings) {
+                settings = { ...settings, ...savedSettings };
+            }
+        }
+
+        // 切換模式
+        function switchMode(mode) {
+            const registerMode = document.getElementById('registerMode');
+            const queryMode = document.getElementById('queryMode');
+            const registerBtn = document.getElementById('registerModeBtn');
+            const queryBtn = document.getElementById('queryModeBtn');
+
+            if (mode === 'register') {
+                registerMode.classList.remove('hidden');
+                queryMode.classList.add('hidden');
+                registerBtn.classList.add('active');
+                queryBtn.classList.remove('active');
+            } else if (mode === 'query') {
+                registerMode.classList.add('hidden');
+                queryMode.classList.remove('hidden');
+                registerBtn.classList.remove('active');
+                queryBtn.classList.add('active');
+                
+                // 檢查是否可以查詢
+                if (!settings.assignmentCompleted) {
+                    showQueryStatus('分組尚未完成，請等待所有同學填寫完畢後由老師執行分組', 'warning');
+                    document.getElementById('queryBtn').disabled = true;
+                } else {
+                    showQueryStatus('請輸入您的學號查詢分組結果', 'info');
+                    document.getElementById('queryBtn').disabled = false;
+                }
+            }
+        }
+
+        // 切換 Belbin 下拉選單
+        function toggleBelbinDropdown() {
+            const dropdown = document.getElementById('belbinDropdown');
+            dropdown.style.display = dropdown.style.display === 'block' ? 'none' : 'block';
+        }
+
+        // 選擇 Belbin 角色
+        function selectBelbinRole(roleText, roleCode) {
+            document.getElementById('belbinRole').value = roleText;
+            document.getElementById('belbinDropdown').style.display = 'none';
+            
+            currentStudent.belbinRole = roleText;
+            currentStudent.belbinRoleCode = roleCode;
+        }
+
+        // 註冊表單提交
+        document.getElementById('belbinForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('studentName').value.trim();
+            const studentNumber = document.getElementById('studentNumber').value.trim();
+            
+            if (!name || !studentNumber || !currentStudent.belbinRole) {
+                showStatus('請填寫完整資料', 'warning');
+                return;
+            }
+
+            // 檢查學號是否重複
+            if (registeredStudents.some(student => student.studentNumber === studentNumber)) {
+                showStatus('此學號已經註冊過了', 'warning');
+                return;
+            }
+
+            // 儲存學生資料（不包含團隊分配）
+            currentStudent.name = name;
+            currentStudent.studentNumber = studentNumber;
+            currentStudent.timestamp = new Date().toISOString();
+            
+            registeredStudents.push({...currentStudent});
+            localStorage.setItem('belbinStudents', JSON.stringify(registeredStudents));
+            
+            // 更新進度
+            updateProgress();
+            
+            showStatus(`✅ 註冊成功！${name} 的資料已提交`, 'success');
+            
+            // 檢查是否達到預期人數
+            if (registeredStudents.length >= settings.totalStudents) {
+                setTimeout(() => {
+                    showStatus('已達到預期人數！請等待老師執行分組', 'info');
+                }, 2000);
+            }
+            
+            // 重置表單
+            setTimeout(() => {
+                resetForm();
+            }, 3000);
+        });
+
+        // 查詢表單提交
+        document.getElementById('queryForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const studentNumber = document.getElementById('queryStudentNumber').value.trim();
+            
+            if (!studentNumber) {
+                showQueryStatus('請輸入學號', 'warning');
+                return;
+            }
+
+            if (!settings.assignmentCompleted) {
+                showQueryStatus('分組尚未完成，請等待老師執行分組', 'warning');
+                return;
+            }
+
+            // 查詢學生資料
+            const student = registeredStudents.find(s => s.studentNumber === studentNumber);
+            
+            if (!student) {
+                showQueryStatus('找不到此學號的資料，請確認學號是否正確或是否已填寫過資料', 'error');
+                return;
+            }
+
+            const assignment = teamAssignments[studentNumber];
+            if (!assignment) {
+                showQueryStatus('分組資料異常，請聯繫老師確認', 'error');
+                return;
+            }
+
+            // 顯示查詢結果
+            displayQueryResult(student, assignment);
+        });
+
+        // 顯示查詢結果
+        function displayQueryResult(student, assignment) {
+            document.getElementById('studentNameResult').textContent = student.name;
+            document.getElementById('studentNumberResult').textContent = student.studentNumber;
+            document.getElementById('studentRoleResult').textContent = student.belbinRole;
+            document.getElementById('studentTeam').textContent = assignment.teamNumber;
+
+            // 顯示團隊成員
+            const teamMembers = Object.values(teamAssignments).filter(a => a.teamNumber === assignment.teamNumber);
+            const membersList = document.getElementById('membersList');
+            membersList.innerHTML = '';
+
+            teamMembers.forEach(member => {
+                const memberStudent = registeredStudents.find(s => s.studentNumber === member.studentNumber);
+                if (memberStudent) {
+                    const memberDiv = document.createElement('div');
+                    memberDiv.className = 'member-item';
+                    memberDiv.innerHTML = `
+                        <span>${memberStudent.name}</span>
+                        <span class="member-role">${memberStudent.belbinRoleCode}</span>
+                    `;
+                    membersList.appendChild(memberDiv);
+                }
+            });
+
+            document.getElementById('queryResult').classList.remove('hidden');
+            showQueryStatus('查詢成功！', 'success');
+        }
+
+        // 重置表單
+        function resetForm() {
+            document.getElementById('belbinForm').reset();
+            currentStudent = {
+                name: '',
+                studentNumber: '',
+                belbinRole: '',
+                belbinRoleCode: ''
+            };
+            hideStatus();
+        }
+
+        // 更新進度
+        function updateProgress() {
+            const current = registeredStudents.length;
+            const total = settings.totalStudents;
+            const percentage = (current / total) * 100;
+            
+            document.getElementById('progressFill').style.width = `${Math.min(percentage, 100)}%`;
+            document.getElementById('progressText').textContent = `已填寫：${current} / ${total} 人`;
+        }
+
+        // 更新系統狀態（從設定中讀取）
+        function updateSystemStatus() {
+            const savedSettings = JSON.parse(localStorage.getItem('belbinSettings'));
+            if (savedSettings) {
+                settings.assignmentCompleted = savedSettings.assignmentCompleted || false;
+            }
+        }
+
+        // 顯示狀態訊息（註冊模式）
+        function showStatus(message, type) {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+        }
+
+        // 隱藏狀態訊息
+        function hideStatus() {
+            const statusEl = document.getElementById('statusMessage');
+            statusEl.style.display = 'none';
+        }
+
+        // 顯示狀態訊息（查詢模式）
+        function showQueryStatus(message, type) {
+            const statusEl = document.getElementById('queryStatus');
+            statusEl.textContent = message;
+            statusEl.className = `status-message status-${type}`;
+            statusEl.style.display = 'block';
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    statusEl.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // 點擊外部關閉下拉選單
+        document.addEventListener('click', function(event) {
+            const dropdown = document.getElementById('belbinDropdown');
+            const input = document.getElementById('belbinRole');
+            
+            if (!input.contains(event.target) && !dropdown.contains(event.target)) {
+                dropdown.style.display = 'none';
+            }
+        });
+
+        // 定期檢查系統狀態（每3秒）
+        setInterval(function() {
+            // 重新載入資料
+            const newStudents = JSON.parse(localStorage.getItem('belbinStudents')) || [];
+            const newAssignments = JSON.parse(localStorage.getItem('teamAssignments')) || {};
+            
+            // 檢查學生數據是否有變化
+            if (newStudents.length !== registeredStudents.length) {
+                registeredStudents = newStudents;
+                updateProgress();
+            }
+            
+            // 檢查分組數據是否有變化
+            if (Object.keys(newAssignments).length !== Object.keys(teamAssignments).length) {
+                teamAssignments = newAssignments;
+                // 如果在查詢模式，重新檢查按鈕狀態
+                const currentMode = document.getElementById('queryMode').classList.contains('hidden') ? 'register' : 'query';
+                if (currentMode === 'query') {
+                    switchMode('query'); // 重新設定查詢模式的狀態
+                }
+            }
+            
+            // 更新設定
+            updateSystemStatus();
+        }, 3000);
+    </script>
+</body>
+</html>

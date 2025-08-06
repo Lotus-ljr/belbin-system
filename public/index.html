@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>學生協作學習平台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .module-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .module-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .module-icon {
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        .module-title {
+            font-size: 1.5em;
+            color: #333;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .module-desc {
+            color: #666;
+            margin-bottom: 20px;
+            line-height: 1.5;
+        }
+
+        .btn {
+            background: linear-gradient(45deg, #5a67d8, #667eea);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(90, 103, 216, 0.4);
+        }
+
+        .status {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .status h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .status-complete {
+            color: #28a745;
+        }
+
+        .status-pending {
+            color: #ffc107;
+        }
+
+        .status-disabled {
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .modules-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .header h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎓 學生協作學習平台</h1>
+            <p>一個完整的團隊協作與學習管理系統</p>
+        </div>
+
+        <div class="modules-grid">
+            <div class="module-card" onclick="openModule('belbin-roles')">
+                <div class="module-icon">🎯</div>
+                <div class="module-title">Belbin 角色分組</div>
+                <div class="module-desc">
+                    填寫個人資料並選擇 Belbin 團隊角色，系統會自動進行團隊分配
+                </div>
+                <button class="btn">開始使用</button>
+            </div>
+
+            <div class="module-card" onclick="openModule('meta-character')">
+                <div class="module-icon">🎭</div>
+                <div class="module-title">Meta Character</div>
+                <div class="module-desc">
+                    創建您的專屬虛擬角色，設定角色特質和外觀
+                </div>
+                <button class="btn">即將開放</button>
+            </div>
+
+            <div class="module-card" onclick="openModule('whiteboard')">
+                <div class="module-icon">📝</div>
+                <div class="module-title">協作白板</div>
+                <div class="module-desc">
+                    即時多人協作白板，支援拖曳、繪圖、便利貼等功能
+                </div>
+                <button class="btn">即將開放</button>
+            </div>
+
+            <div class="module-card" onclick="openModule('chat')">
+                <div class="module-icon">💬</div>
+                <div class="module-title">小組討論</div>
+                <div class="module-desc">
+                    即時聊天和語音討論，促進團隊溝通
+                </div>
+                <button class="btn">即將開放</button>
+            </div>
+
+            <div class="module-card" onclick="openModule('ai-generation')">
+                <div class="module-icon">🎨</div>
+                <div class="module-title">AI 圖像生成</div>
+                <div class="module-desc">
+                    使用 AI 生成圖像，並整合到協作白板中
+                </div>
+                <button class="btn">即將開放</button>
+            </div>
+
+            <div class="module-card" onclick="openModule('analytics')">
+                <div class="module-icon">📊</div>
+                <div class="module-title">數據分析</div>
+                <div class="module-desc">
+                    查看學習進度、團隊協作數據和統計報表
+                </div>
+                <button class="btn">即將開放</button>
+            </div>
+        </div>
+
+        <div class="status">
+            <h3>🚀 開發狀態</h3>
+            <div class="status-item">
+                <span>Belbin 角色分組模組</span>
+                <span class="status-complete">✅ 已完成</span>
+            </div>
+            <div class="status-item">
+                <span>Meta Character 模組</span>
+                <span class="status-pending">🔄 開發中</span>
+            </div>
+            <div class="status-item">
+                <span>協作白板模組</span>
+                <span class="status-pending">🔄 開發中</span>
+            </div>
+            <div class="status-item">
+                <span>即時聊天模組</span>
+                <span class="status-disabled">⏳ 等待開發</span>
+            </div>
+            <div class="status-item">
+                <span>AI 圖像生成模組</span>
+                <span class="status-disabled">⏳ 等待開發</span>
+            </div>
+            <div class="status-item">
+                <span>Firebase 整合</span>
+                <span class="status-pending">🔄 進行中</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModule(moduleName) {
+            switch(moduleName) {
+                case 'belbin-roles':
+                    // 跳轉到 Belbin 模組
+                    window.location.href = 'modules/firebase_belbin_student.html';
+                    break;
+                case 'meta-character':
+                    alert('Meta Character 模組正在開發中，敬請期待！');
+                    break;
+                case 'whiteboard':
+                    alert('協作白板模組正在開發中，敬請期待！');
+                    break;
+                case 'chat':
+                    alert('小組討論模組正在開發中，敬請期待！');
+                    break;
+                case 'ai-generation':
+                    alert('AI 圖像生成模組正在開發中，敬請期待！');
+                    break;
+                case 'analytics':
+                    alert('數據分析模組正在開發中，敬請期待！');
+                    break;
+                default:
+                    alert('此模組正在開發中，敬請期待！');
+            }
+        }
+
+        // 頁面載入完成
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('學生協作平台主頁已載入');
+            
+            // 檢查是否有其他模組檔案
+            checkModuleFiles();
+        });
+
+        function checkModuleFiles() {
+            // 這裡可以檢查模組檔案是否存在
+            console.log('檢查模組檔案...');
+            
+            // 模擬檢查結果
+            setTimeout(() => {
+                console.log('模組檔案檢查完成');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
